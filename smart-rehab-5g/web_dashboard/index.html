@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Smart Rehab 5G - AI Powered Rehabilitation</title>
+    <meta name="description" content="Smart Rehab 5G — Real-time AI pose analysis, instant feedback, and remote doctor monitoring via ultra-fast 5G networks.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00BFA6",
+                        "coral": "#FF6B6B",
+                        "amber-accent": "#FFB347",
+                        "electric-blue": "#4ECDC4",
+                        "background-light": "#f5f8f8",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-teal { background: linear-gradient(135deg, #00BFA6 0%, #4ECDC4 100%); }
+        .gradient-coral { background: linear-gradient(135deg, #FF6B6B 0%, #FFB347 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-background-light text-slate-900 font-display">
+
+    <!-- ============================================ -->
+    <!-- HEADER / NAVIGATION -->
+    <!-- ============================================ -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-primary/10">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="size-10 gradient-teal rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined text-2xl">monitoring</span>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight text-slate-900">Smart Rehab <span class="text-primary">5G</span></h2>
+            </div>
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#features">Features</a>
+                <a class="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#how-it-works">How it Works</a>
+                <a class="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#tech">Tech Stack</a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <a href="dashboard.html" class="px-6 py-2.5 rounded-full gradient-teal text-white text-sm font-bold shadow-lg shadow-primary/30 hover:scale-105 transition-transform inline-block">
+                    Doctor Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ============================================ -->
+        <!-- HERO SECTION -->
+        <!-- ============================================ -->
+        <section class="relative overflow-hidden pt-16 pb-24 lg:pt-32 lg:pb-40">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-20">
+                <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary blur-[120px]"></div>
+                <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-coral blur-[120px]"></div>
+            </div>
+            <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+                <div class="flex flex-col gap-8">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider w-fit">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                        </span>
+                        Next-Gen Health Tech
+                    </div>
+                    <h1 class="text-5xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight">
+                        Smart Rehabilitation <span class="text-transparent bg-clip-text gradient-teal">Powered by AI &amp; 5G</span>
+                    </h1>
+                    <p class="text-lg lg:text-xl text-slate-600 leading-relaxed max-w-xl">
+                        Real-time pose analysis, instant feedback, and remote doctor monitoring — all connected through ultra-fast 5G networks.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <a href="dashboard.html" class="px-8 py-4 rounded-xl gradient-teal text-white font-bold text-lg shadow-xl shadow-primary/30 hover:shadow-2xl hover:-translate-y-1 transition-all inline-block">
+                            Start Your Session
+                        </a>
+                        <a href="#features" class="px-8 py-4 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-lg hover:bg-slate-50 transition-all inline-block">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <div class="absolute inset-0 gradient-coral opacity-10 blur-3xl rounded-full group-hover:opacity-20 transition-opacity"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/50 bg-white p-4">
+                        <div class="aspect-video w-full rounded-2xl bg-slate-100 bg-cover bg-center relative" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBNfBKZlLuj6rcHwv56b5NrX3Rpa7CkFwQ5Ox6BQxEJZIG9L-Sd78Bj2lkyc4ek-CSATuhXYryNvBBdaO5MBjoq1x-aP_-gscKmLot5InN1yE_jPs1SC8zf9IYSu6_AI_MaERS_UML3ATS-XbHhwsgX6HhKjl4YDOqSvouQiqSzDGkTpt-YxC4xceKefYzw_BL8JUXrrMdcRgfee859lj9fjooLTRJqCfK-UKZlyDauFNtqnKTs7CU1hiBhcFZ8cev6YQf540fBPA");'>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent rounded-2xl"></div>
+                            <div class="absolute top-6 left-6 flex gap-2">
+                                <div class="px-3 py-1 rounded-md bg-primary/90 text-white text-xs font-bold backdrop-blur-md">Live AI Analysis</div>
+                                <div class="px-3 py-1 rounded-md bg-black/50 text-white text-xs font-bold backdrop-blur-md">5G Connected</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Decorative floating cards -->
+                    <div class="absolute -bottom-6 -left-6 glass-card p-4 rounded-2xl shadow-xl border border-white max-w-[180px]">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-coral">favorite</span>
+                            <span class="text-xs font-bold uppercase text-slate-400">Heart Rate</span>
+                        </div>
+                        <div class="text-2xl font-black text-slate-900">84 <span class="text-sm font-medium">BPM</span></div>
+                    </div>
+                    <div class="absolute -top-6 -right-6 glass-card p-4 rounded-2xl shadow-xl border border-white max-w-[180px]">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-primary">check_circle</span>
+                            <span class="text-xs font-bold uppercase text-slate-400">Accuracy</span>
+                        </div>
+                        <div class="text-2xl font-black text-slate-900">98.4<span class="text-sm font-medium">%</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- FEATURES SECTION -->
+        <!-- ============================================ -->
+        <section class="py-24 bg-white relative" id="features">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-20">
+                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-6">Cutting-Edge Features</h2>
+                    <p class="text-slate-500 max-w-2xl mx-auto text-lg">Harnessing the power of AI and the speed of 5G to redefine physical therapy.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Feature 1: AI Pose Analysis -->
+                    <div class="p-10 rounded-[2rem] bg-background-light border border-slate-100 hover:border-primary/30 transition-all hover:shadow-2xl hover:shadow-primary/10 group">
+                        <div class="size-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-8 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-4xl">smart_toy</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4">AI Pose Analysis</h3>
+                        <p class="text-slate-600 leading-relaxed">MediaPipe-powered real-time pose estimation detects joint angles and movement phases with medical-grade precision.</p>
+                    </div>
+                    <!-- Feature 2: 5G Connected -->
+                    <div class="p-10 rounded-[2rem] bg-background-light border border-slate-100 hover:border-coral/30 transition-all hover:shadow-2xl hover:shadow-coral/10 group">
+                        <div class="size-16 rounded-2xl bg-coral/10 flex items-center justify-center text-coral mb-8 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-4xl">settings_input_antenna</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4">5G Connected</h3>
+                        <p class="text-slate-600 leading-relaxed">Ultra-Reliable Low-Latency Communication (URLLC) and Enhanced Mobile Broadband (eMBB) enable real-time video + data streaming.</p>
+                    </div>
+                    <!-- Feature 3: Doctor Dashboard -->
+                    <div class="p-10 rounded-[2rem] bg-background-light border border-slate-100 hover:border-amber-accent/30 transition-all hover:shadow-2xl hover:shadow-amber-accent/10 group">
+                        <div class="size-16 rounded-2xl bg-amber-accent/10 flex items-center justify-center text-amber-accent mb-8 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-4xl">monitoring</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4">Doctor Dashboard</h3>
+                        <p class="text-slate-600 leading-relaxed">Remote monitoring dashboard lets doctors track patient progress, view live sessions, and receive posture alerts instantly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- HOW IT WORKS -->
+        <!-- ============================================ -->
+        <section class="py-24 bg-background-light" id="how-it-works">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-4">Seamless Experience</h2>
+                    <p class="text-slate-500 text-lg">Getting started with your recovery is simple and fast.</p>
+                </div>
+                <div class="relative">
+                    <!-- Connector line (Desktop) -->
+                    <div class="hidden lg:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-coral/20 to-amber-accent/20 -translate-y-1/2"></div>
+                    <div class="grid lg:grid-cols-3 gap-12 relative z-10">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col items-center text-center group">
+                            <div class="size-24 rounded-full bg-white shadow-xl border-4 border-primary flex items-center justify-center text-primary mb-8 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-4xl">videocam</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 w-full">
+                                <span class="block text-primary font-black text-sm uppercase tracking-widest mb-2">Step 01</span>
+                                <h4 class="text-xl font-bold text-slate-900">Patient Exercises</h4>
+                                <p class="text-slate-500 mt-2">Start your session in front of any camera-enabled device.</p>
+                            </div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex flex-col items-center text-center group">
+                            <div class="size-24 rounded-full bg-white shadow-xl border-4 border-coral flex items-center justify-center text-coral mb-8 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-4xl">psychology</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 w-full">
+                                <span class="block text-coral font-black text-sm uppercase tracking-widest mb-2">Step 02</span>
+                                <h4 class="text-xl font-bold text-slate-900">AI Analyzes Pose</h4>
+                                <p class="text-slate-500 mt-2">Neural networks count reps and evaluate movement form in real-time.</p>
+                            </div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex flex-col items-center text-center group">
+                            <div class="size-24 rounded-full bg-white shadow-xl border-4 border-amber-accent flex items-center justify-center text-amber-accent mb-8 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-4xl">bar_chart</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 w-full">
+                                <span class="block text-amber-accent font-black text-sm uppercase tracking-widest mb-2">Step 03</span>
+                                <h4 class="text-xl font-bold text-slate-900">Doctor Monitors</h4>
+                                <p class="text-slate-500 mt-2">Live data streams via 5G to your healthcare provider for review.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- TECH STACK -->
+        <!-- ============================================ -->
+        <section class="py-16 bg-white border-y border-slate-100" id="tech">
+            <div class="max-w-7xl mx-auto px-6">
+                <p class="text-center text-sm font-bold text-slate-400 uppercase tracking-[0.2em] mb-10">Built with Industrial-Grade Technology</p>
+                <div class="flex flex-wrap justify-center items-center gap-12 md:gap-20 opacity-60 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl font-bold text-slate-800 hover:text-primary transition-colors cursor-default">Python</span>
+                    <span class="text-2xl font-bold text-slate-800 hover:text-primary transition-colors cursor-default">MediaPipe</span>
+                    <span class="text-2xl font-bold text-slate-800 hover:text-primary transition-colors cursor-default">Firebase</span>
+                    <span class="text-2xl font-bold text-slate-800 hover:text-primary transition-colors cursor-default">Chart.js</span>
+                    <span class="text-3xl font-black text-slate-900 hover:text-primary transition-colors cursor-default italic">5G</span>
+                    <div class="flex flex-col items-center gap-1 cursor-default">
+                        <span class="text-2xl font-bold text-slate-800 hover:text-primary transition-colors">HTML/CSS/JS</span>
+                        <div class="flex gap-1">
+                            <div class="w-2 h-2 rounded-full bg-orange-500"></div>
+                            <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                            <div class="w-2 h-2 rounded-full bg-yellow-400"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- CTA SECTION -->
+        <!-- ============================================ -->
+        <section class="py-24 px-6">
+            <div class="max-w-5xl mx-auto gradient-teal rounded-[3rem] p-12 lg:p-20 text-center text-white relative overflow-hidden shadow-2xl shadow-primary/20">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+                <div class="relative z-10">
+                    <h2 class="text-4xl lg:text-6xl font-black mb-6">Ready to accelerate your recovery?</h2>
+                    <p class="text-white/80 text-lg lg:text-xl mb-10 max-w-2xl mx-auto">Join the future of personalized physical therapy with Smart Rehab 5G today.</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="dashboard.html" class="bg-white text-primary px-10 py-4 rounded-xl font-black text-lg hover:bg-slate-50 transition-colors shadow-xl inline-block">Start Your First Session</a>
+                        <a href="#features" class="bg-primary/20 border border-white/30 backdrop-blur-sm text-white px-10 py-4 rounded-xl font-black text-lg hover:bg-white/10 transition-colors inline-block">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================ -->
+    <footer class="bg-slate-950 text-white pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16 pb-16 border-b border-white/10">
+                <div class="lg:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="size-8 gradient-teal rounded flex items-center justify-center text-white">
+                            <span class="material-symbols-outlined text-xl">monitoring</span>
+                        </div>
+                        <h2 class="text-2xl font-black">Smart Rehab <span class="text-primary">5G</span></h2>
+                    </div>
+                    <p class="text-slate-400 max-w-sm leading-relaxed mb-8">
+                        Revolutionizing healthcare through ultra-low latency 5G connectivity and medical-grade AI pose estimation.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-white uppercase tracking-widest text-sm">The Team</h4>
+                    <ul class="flex flex-col gap-4 text-slate-400">
+                        <li class="flex flex-col">
+                            <span class="text-white font-medium">Hoàng Chí Bằng</span>
+                            <span class="text-xs">AI &amp; Backend Engineer</span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="text-white font-medium">Thái Dương Hoàng</span>
+                            <span class="text-xs">Web Dashboard Developer</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-white uppercase tracking-widest text-sm">Research</h4>
+                    <p class="text-slate-400 text-sm italic">"IoT in 5G Mobile Networks — Advanced Rehabilitation Solutions"</p>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-sm font-medium">
+                <p>Smart Rehab 5G &copy; 2026. All rights reserved.</p>
+                <div class="flex gap-8">
+                    <a class="hover:text-white transition-colors" href="#">Privacy Policy</a>
+                    <a class="hover:text-white transition-colors" href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

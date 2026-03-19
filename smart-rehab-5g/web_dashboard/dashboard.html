@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Smart Rehab 5G - Doctor Monitoring Dashboard</title>
+    <meta name="description" content="Real-time doctor monitoring dashboard for Smart Rehab 5G rehabilitation sessions.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+    <!-- MediaPipe Pose CDN (for web-based AI mode) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00BFA6",
+                        "coral": "#FF6B6B",
+                        "amber-accent": "#FFB347",
+                        "electric-blue": "#4ECDC4",
+                        "background-light": "#f5f8f8",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-teal { background: linear-gradient(135deg, #00BFA6 0%, #4ECDC4 100%); }
+        .gradient-coral { background: linear-gradient(135deg, #FF6B6B 0%, #FFB347 100%); }
+        .glass-card { background: rgba(255,255,255, 0.85); backdrop-filter: blur(12px); }
+
+        /* Pulsing LIVE indicator */
+        @keyframes pulse-ring { 0% { transform: scale(0.33); } 40%, 50% { opacity: 0; } 100% { opacity: 0; } }
+        .live-dot { position: relative; }
+        .live-dot::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background: #00BFA6;
+            opacity: 0.5;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* Alert slide down */
+        .alert-enter { animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Countdown overlay */
+        .countdown-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(20px);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .countdown-number {
+            font-size: 10rem; font-weight: 900;
+            background: linear-gradient(135deg, #00BFA6, #4ECDC4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: countPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            line-height: 1;
+        }
+        .countdown-go {
+            font-size: 5rem; font-weight: 900;
+            background: linear-gradient(135deg, #FF6B6B, #FFB347);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: countPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        @keyframes countPop {
+            0% { transform: scale(0.3); opacity: 0; }
+            60% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .countdown-ring {
+            position: absolute; width: 220px; height: 220px;
+            border: 4px solid rgba(0, 191, 166, 0.15); border-radius: 50%;
+        }
+        .countdown-ring-inner {
+            position: absolute; width: 280px; height: 280px;
+            border: 2px solid rgba(0, 191, 166, 0.08); border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-background-light text-slate-900 font-display min-h-screen flex flex-col">
+
+    <!-- ============================================ -->
+    <!-- HEADER -->
+    <!-- ============================================ -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-primary/10">
+        <div class="max-w-[1600px] mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Left: Logo + Back link -->
+            <div class="flex items-center gap-6">
+                <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">arrow_back</span>
+                    Home
+                </a>
+                <div class="w-px h-8 bg-slate-200"></div>
+                <div class="flex items-center gap-3">
+                    <div class="size-9 gradient-teal rounded-lg flex items-center justify-center text-white shadow-md shadow-primary/20">
+                        <span class="material-symbols-outlined text-xl">monitoring</span>
+                    </div>
+                    <h1 class="text-lg font-extrabold tracking-tight">Smart Rehab <span class="text-primary">5G</span></h1>
+                </div>
+            </div>
+
+            <!-- Center: Dashboard title + Exercise Selector -->
+            <div class="hidden md:flex items-center gap-4">
+                <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Doctor Monitoring</span>
+                <div class="w-px h-6 bg-slate-200"></div>
+                <!-- Exercise Dropdown -->
+                <div class="relative" id="exerciseDropdown">
+                    <button onclick="toggleExerciseDropdown()" id="exerciseDropdownBtn"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-sm font-bold transition-all duration-200 border border-primary/20 hover:border-primary/40">
+                        <span class="material-symbols-outlined text-lg">sports_martial_arts</span>
+                        <span id="exerciseDropdownLabel">Choose Exercise</span>
+                        <span class="material-symbols-outlined text-base transition-transform duration-200" id="dropdownArrow">expand_more</span>
+                    </button>
+                    <div id="exerciseDropdownMenu"
+                        class="hidden absolute top-full left-0 mt-2 w-56 bg-white rounded-xl shadow-lg shadow-slate-200/50 border border-slate-100 overflow-hidden z-50 animate-in">
+                        <div class="p-2">
+                            <a href="dashboard.html?exercise=bicep_curl"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-primary/5 transition-colors group" id="opt-bicep_curl">
+                                <span class="size-8 rounded-lg bg-coral/10 flex items-center justify-center group-hover:bg-coral/20 transition-colors">
+                                    <span class="material-symbols-outlined text-coral text-lg">fitness_center</span>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-700">Bicep Curl</p>
+                                    <p class="text-[11px] text-slate-400">Arm flexion analysis</p>
+                                </div>
+                            </a>
+                            <a href="dashboard.html?exercise=squat"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-primary/5 transition-colors group" id="opt-squat">
+                                <span class="size-8 rounded-lg bg-electric-blue/10 flex items-center justify-center group-hover:bg-electric-blue/20 transition-colors">
+                                    <span class="material-symbols-outlined text-electric-blue text-lg">accessibility_new</span>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-700">Squat</p>
+                                    <p class="text-[11px] text-slate-400">Knee angle tracking</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="border-t border-slate-100 p-2">
+                            <a href="dashboard.html"
+                               class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors group">
+                                <span class="material-symbols-outlined text-slate-400 text-lg">monitor_heart</span>
+                                <p class="text-sm font-medium text-slate-500">Monitor Only (Demo)</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ============================================ -->
+    <!-- ALERT BANNER -->
+    <!-- ============================================ -->
+    <div id="alertSection" class="hidden alert-enter">
+        <div class="max-w-[1600px] mx-auto px-6 mt-4">
+            <div class="flex items-center justify-between px-6 py-3 bg-coral/10 border border-coral/20 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-coral text-xl">warning</span>
+                    <span class="text-sm font-semibold text-coral" id="alertText">Posture alert detected</span>
+                </div>
+                <button onclick="dismissAlert()" class="text-coral/60 hover:text-coral transition-colors">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================================ -->
+    <main class="flex-1 max-w-[1600px] mx-auto w-full px-6 py-6 flex flex-col gap-6">
+
+        <!-- ---- Stat Cards ---- -->
+        <div class="grid grid-cols-3 gap-4">
+            <!-- Exercise Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="material-symbols-outlined text-primary text-xl">fitness_center</span>
+                    <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Exercise</span>
+                </div>
+                <p class="text-xl font-black text-slate-900 truncate" id="exerciseName">Waiting...</p>
+            </div>
+
+            <!-- Reps Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="material-symbols-outlined text-coral text-xl">repeat</span>
+                    <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Reps</span>
+                </div>
+                <p class="text-4xl font-black text-transparent bg-clip-text gradient-coral" id="repCount">0</p>
+            </div>
+
+            <!-- Phase Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="material-symbols-outlined text-electric-blue text-xl">timeline</span>
+                    <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Phase</span>
+                </div>
+                <p class="text-xl font-black text-slate-900 capitalize" id="currentPhase">--</p>
+            </div>
+        </div>
+
+        <!-- ---- Main Grid: Video + Chart ---- -->
+        <div class="grid lg:grid-cols-2 gap-6 flex-1">
+
+            <!-- Live Patient Camera -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-50">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">videocam</span>
+                        <h3 class="font-bold text-sm text-slate-700">Live Patient Camera</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- Start/Stop Buttons (only visible in web MediaPipe mode) -->
+                        <button id="btnStart" onclick="startExerciseSession()" style="display:none;"
+                            class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all duration-200 shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 active:scale-95">
+                            <span class="material-symbols-outlined text-base">play_arrow</span>
+                            Start
+                        </button>
+                        <button id="btnStop" onclick="stopExerciseSession()" style="display:none;"
+                            class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-coral hover:bg-coral/90 text-white text-xs font-bold transition-all duration-200 shadow-md shadow-coral/25 hover:shadow-lg hover:shadow-coral/30 active:scale-95">
+                            <span class="material-symbols-outlined text-base">stop</span>
+                            Stop
+                        </button>
+                        <span class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-widest gradient-teal text-white">eMBB</span>
+                    </div>
+                </div>
+                <div class="flex-1 relative bg-slate-900 min-h-[300px]" id="videoContainer">
+                    <!-- Live stream image from Firebase (edge device mode) -->
+                    <img id="liveStream" class="w-full h-full object-contain absolute inset-0"
+                         src="" alt="Live Patient Stream"
+                         style="display:none;"
+                         onerror="this.style.display='none'; document.getElementById('videoOverlay').style.display='flex';">
+
+                    <!-- Webcam video source (hidden, used by MediaPipe web mode) -->
+                    <video id="webcamVideo" class="hidden" autoplay playsinline muted></video>
+
+                    <!-- Canvas for drawing webcam + pose skeleton (web MediaPipe mode) -->
+                    <canvas id="poseCanvas" class="w-full h-full object-contain absolute inset-0" style="display:none;"></canvas>
+
+                    <!-- Placeholder overlay when no stream -->
+                    <div id="videoOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-white/50 gap-4">
+                        <span class="material-symbols-outlined text-6xl">videocam_off</span>
+                        <p class="text-sm font-medium">Waiting for patient stream...</p>
+                        <div class="flex items-center gap-2 text-xs text-white/30">
+                            <span class="material-symbols-outlined text-sm">cell_tower</span>
+                            5G eMBB Channel
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Overlay (hidden by default) -->
+            <div id="countdownOverlay" class="countdown-overlay" style="display:none;">
+                <div class="countdown-ring"></div>
+                <div class="countdown-ring-inner"></div>
+                <div id="countdownContent" class="countdown-number">3</div>
+                <p class="text-white/40 text-sm font-medium mt-8 tracking-wider uppercase">Get Ready</p>
+            </div>
+
+            <!-- Real-time Angle Chart -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-50">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-electric-blue">show_chart</span>
+                        <h3 class="font-bold text-sm text-slate-700">Real-time Joint Angle</h3>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-widest bg-electric-blue/10 text-electric-blue">URLLC</span>
+                </div>
+                <div class="flex-1 p-4 min-h-[300px]">
+                    <canvas id="angleChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ---- Session History Table ---- -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-50">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-slate-500">history</span>
+                    <h3 class="font-bold text-sm text-slate-700">Session History</h3>
+                </div>
+                <span class="text-xs text-slate-400 font-medium" id="historyCount">0 sessions</span>
+            </div>
+            <div class="overflow-x-auto max-h-[320px] overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead class="sticky top-0 bg-slate-50/90 backdrop-blur-sm">
+                        <tr class="text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            <th class="px-5 py-3">Time</th>
+                            <th class="px-5 py-3">Exercise</th>
+                            <th class="px-5 py-3">Reps</th>
+                            <th class="px-5 py-3">Duration</th>
+                            <th class="px-5 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody" class="divide-y divide-slate-50">
+                        <tr id="historyEmpty">
+                            <td colspan="5" class="px-5 py-12 text-center text-slate-300">
+                                <span class="material-symbols-outlined text-4xl mb-2 block">inbox</span>
+                                No completed sessions yet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================ -->
+    <footer class="border-t border-slate-100 py-4 mt-auto">
+        <div class="max-w-[1600px] mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-4">
+                <span class="font-bold text-slate-600">Smart Rehab 5G</span>
+                <div class="flex gap-2">
+                    <span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">Python</span>
+                    <span class="px-2 py-0.5 rounded bg-coral/10 text-coral font-bold">MediaPipe</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-accent/10 text-amber-accent font-bold">Firebase</span>
+                    <span class="px-2 py-0.5 rounded bg-electric-blue/10 text-electric-blue font-bold">Chart.js</span>
+                </div>
+            </div>
+            <span>&copy; 2026 Hoàng Chí Bằng &amp; Thái Dương Hoàng</span>
+        </div>
+    </footer>
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS -->
+    <!-- ============================================ -->
+    <script src="js/firebase_init.js"></script>
+    <script src="js/charts.js"></script>
+
+    <!-- MediaPipe Web Exercise Logic -->
+    <script src="js/mediapipe/geometry.js"></script>
+    <script src="js/mediapipe/base_exercise.js"></script>
+    <script src="js/mediapipe/bicep_curl.js"></script>
+    <script src="js/mediapipe/squat.js"></script>
+    <script src="js/mediapipe/audio_feedback.js"></script>
+    <script src="js/mediapipe/mediapipe_runner.js"></script>
+
+    <script src="js/dashboard.js"></script>
+
+    <!-- Exercise Dropdown Logic -->
+    <script>
+        function toggleExerciseDropdown() {
+            const menu = document.getElementById('exerciseDropdownMenu');
+            const arrow = document.getElementById('dropdownArrow');
+            menu.classList.toggle('hidden');
+            arrow.style.transform = menu.classList.contains('hidden') ? '' : 'rotate(180deg)';
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('exerciseDropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                document.getElementById('exerciseDropdownMenu').classList.add('hidden');
+                document.getElementById('dropdownArrow').style.transform = '';
+            }
+        });
+
+        // Highlight active exercise based on URL
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const exercise = params.get('exercise');
+            const label = document.getElementById('exerciseDropdownLabel');
+            const btn = document.getElementById('exerciseDropdownBtn');
+
+            const exercises = {
+                'bicep_curl': { label: 'Bicep Curl', color: 'coral' },
+                'squat':      { label: 'Squat',      color: 'electric-blue' },
+            };
+
+            if (exercise && exercises[exercise]) {
+                label.textContent = exercises[exercise].label;
+                // Highlight active option
+                const opt = document.getElementById('opt-' + exercise);
+                if (opt) {
+                    opt.classList.add('bg-primary/10');
+                    opt.querySelector('p').classList.add('text-primary');
+                }
+            }
+        })();
+
+        // ============================================
+        // START / STOP with COUNTDOWN
+        // ============================================
+        function startExerciseSession() {
+            if (!mediapipeRunner) return;
+
+            // Reset for new session if restarting
+            mediapipeRunner.resetForNewSession();
+
+            // Hide Start button
+            document.getElementById('btnStart').style.display = 'none';
+
+            // Show countdown overlay
+            const overlay = document.getElementById('countdownOverlay');
+            const content = document.getElementById('countdownContent');
+            overlay.style.display = 'flex';
+
+            const steps = [
+                { text: '3', className: 'countdown-number', delay: 0 },
+                { text: '2', className: 'countdown-number', delay: 1000 },
+                { text: '1', className: 'countdown-number', delay: 2000 },
+                { text: 'START!', className: 'countdown-go', delay: 3000 },
+            ];
+
+            steps.forEach(({ text, className, delay }) => {
+                setTimeout(() => {
+                    content.className = className;
+                    content.textContent = text;
+                    // Force re-trigger animation
+                    content.style.animation = 'none';
+                    content.offsetHeight; // reflow
+                    content.style.animation = '';
+                }, delay);
+            });
+
+            // Hide overlay and start session after countdown
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                // Show Stop button
+                document.getElementById('btnStop').style.display = 'flex';
+                // Start MediaPipe
+                mediapipeRunner.startSession();
+            }, 3600);
+        }
+
+        function stopExerciseSession() {
+            if (!mediapipeRunner) return;
+
+            // Gather session data BEFORE stopping
+            const reps = mediapipeRunner.exercise.repCount;
+            const exerciseName = mediapipeRunner.exerciseName.replace('_', ' ');
+            const duration = Math.round((Date.now() - mediapipeRunner._sessionStartTime) / 1000);
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            // Stop the runner
+            mediapipeRunner.stop();
+
+            // Add row to Session History
+            addSessionToHistory(timeStr, exerciseName, reps, duration);
+        }
+
+        let sessionCount = 0;
+
+        function addSessionToHistory(time, exercise, reps, durationSec) {
+            const tbody = document.getElementById('historyBody');
+            const emptyRow = document.getElementById('historyEmpty');
+            if (emptyRow) emptyRow.remove();
+
+            sessionCount++;
+            document.getElementById('historyCount').textContent = `${sessionCount} session${sessionCount > 1 ? 's' : ''}`;
+
+            // Format duration
+            const mins = Math.floor(durationSec / 60);
+            const secs = durationSec % 60;
+            const durStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+
+            // Determine status
+            let statusHtml;
+            if (reps > 0) {
+                statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">✓ Completed</span>`;
+            } else {
+                statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-accent/10 text-amber-accent">No reps</span>`;
+            }
+
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-slate-50/50 transition-colors';
+            row.innerHTML = `
+                <td class="px-5 py-3 text-slate-500 font-mono text-xs">${time}</td>
+                <td class="px-5 py-3 font-bold text-slate-700 capitalize">${exercise}</td>
+                <td class="px-5 py-3 font-black text-coral text-lg">${reps}</td>
+                <td class="px-5 py-3 text-slate-500">${durStr}</td>
+                <td class="px-5 py-3">${statusHtml}</td>
+            `;
+
+            tbody.insertBefore(row, tbody.firstChild);
+        }
+    </script>
+
+</body>
+</html>

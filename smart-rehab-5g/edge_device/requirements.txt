@@ -1,0 +1,17 @@
+# ============================================
+# Smart Rehab 5G - Edge Device Dependencies
+# ============================================
+
+# AI & Computer Vision
+mediapipe>=0.10.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Firebase
+firebase-admin>=6.2.0
+
+# Text-to-Speech (Audio Feedback)
+pyttsx3>=2.90
+
+# Utilities
+Pillow>=10.0.0
